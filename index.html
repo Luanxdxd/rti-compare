@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>RTI Compare</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header class="toolbar">
+		<h1>RTI Compare</h1>
+		<form id="load-form" class="sources">
+			<div class="source">
+				<span class="tag tag-a">A</span>
+				<input id="label-a" class="label-input" type="text" value="Capture A – 19 Oct" aria-label="Label capture A">
+				<input id="url-a" class="url-input" type="url" required
+					value="https://beyondsurface.s3.eu-central-1.amazonaws.com/Luan_test/19-10+glass/"
+					placeholder="URL of the export folder or index.html" aria-label="URL capture A">
+			</div>
+			<div class="source">
+				<span class="tag tag-b">B</span>
+				<input id="label-b" class="label-input" type="text" value="Capture B – 19 Nov" aria-label="Label capture B">
+				<input id="url-b" class="url-input" type="url" required
+					value="https://beyondsurface.s3.eu-central-1.amazonaws.com/Luan_test/19-10+velvet/"
+					placeholder="URL of the export folder or index.html" aria-label="URL capture B">
+			</div>
+			<button type="submit" class="load-button">Load</button>
+		</form>
+		<div class="controls">
+			<div class="mode-switch" role="group" aria-label="View mode">
+				<button id="mode-side" type="button" class="active">Side by side</button>
+				<button id="mode-curtain" type="button">Curtain</button>
+			</div>
+			<label class="toggle"><input id="link-view" type="checkbox" checked> Link view</label>
+			<label class="toggle"><input id="link-light" type="checkbox" checked> Link light</label>
+			<button id="reset-view" type="button" disabled>Reset view</button>
+			<button id="reset-light" type="button" disabled>Reset light</button>
+		</div>
+		<div class="tools">
+			<div class="tool-group" role="group" aria-label="Light presets">
+				<span class="tool-title">Raking light from</span>
+				<button type="button" class="light-preset" data-dir="top" title="Light from the top">Top</button>
+				<button type="button" class="light-preset" data-dir="right" title="Light from the right">Right</button>
+				<button type="button" class="light-preset" data-dir="bottom" title="Light from the bottom">Bottom</button>
+				<button type="button" class="light-preset" data-dir="left" title="Light from the left">Left</button>
+				<label class="tool-title" for="preset-elevation">at</label>
+				<select id="preset-elevation" title="Elevation of the light above the surface">
+					<option value="5">5°</option>
+					<option value="10">10°</option>
+					<option value="15" selected>15°</option>
+					<option value="20">20°</option>
+					<option value="30">30°</option>
+					<option value="45">45°</option>
+				</select>
+				<button type="button" class="light-preset" data-dir="overhead" title="Light straight from above">Overhead</button>
+			</div>
+			<div class="tool-group">
+				<button id="toggle-align" type="button" aria-expanded="false">Align B…</button>
+				<button id="screenshot" type="button" disabled>Screenshot (PNG)</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="stage">
+		<div id="side-view" class="mode-view">
+		<section class="pane">
+			<div id="viewer-a" class="viewer"></div>
+			<div class="light-guide" id="light-guide-a" hidden><div class="light-guide-dot"></div></div>
+			<div class="pane-label" id="pane-label-a"></div>
+			<div class="light-indicator">
+				<div class="light-ball" id="light-ball-a"><div class="light-dot"></div></div>
+				<div class="light-text" id="light-text-a"></div>
+			</div>
+			<div class="status" id="status-a" role="status"></div>
+		</section>
+		<section class="pane">
+			<div id="viewer-b" class="viewer"></div>
+			<div class="light-guide" id="light-guide-b" hidden><div class="light-guide-dot"></div></div>
+			<div class="pane-label" id="pane-label-b"></div>
+			<div class="light-indicator">
+				<div class="light-ball" id="light-ball-b"><div class="light-dot"></div></div>
+				<div class="light-text" id="light-text-b"></div>
+			</div>
+			<div class="status" id="status-b" role="status"></div>
+		</section>
+		</div>
+
+		<div id="curtain-view" class="mode-view" hidden>
+		<section class="pane">
+			<div id="viewer-c" class="viewer"></div>
+			<div class="light-guide" id="light-guide-c" hidden><div class="light-guide-dot"></div></div>
+			<div class="pane-label" id="pane-label-c-a"></div>
+			<div class="pane-label pane-label-right" id="pane-label-c-b"></div>
+			<div id="curtain-handle" class="curtain-handle" tabindex="0" role="slider"
+				aria-label="Curtain: A on the left, B on the right" aria-valuemin="0" aria-valuemax="100">
+				<div class="curtain-knob">◀▶</div>
+			</div>
+			<div class="light-indicator">
+				<div class="light-ball" id="light-ball-c"><div class="light-dot"></div></div>
+				<div class="light-text" id="light-text-c"></div>
+			</div>
+			<div class="status" id="status-c" role="status"></div>
+		</section>
+		</div>
+
+		<aside id="align-panel" class="align-panel" hidden>
+			<h2>Align capture B</h2>
+			<label>Shift → <input id="align-dx" type="number" step="1" value="0"> px</label>
+			<label>Shift ↓ <input id="align-dy" type="number" step="1" value="0"> px</label>
+			<label>Scale <input id="align-scale" type="number" step="0.1" min="1" value="100"> %</label>
+			<label>Rotation <input id="align-rotation" type="number" step="0.1" value="0"> °</label>
+			<button id="align-reset" type="button">Reset alignment</button>
+			<p class="hint">Tip: switch to <b>Curtain</b> and move the handle over a sharp detail.
+				Click in a field and use the arrow keys ↑ ↓ to adjust in small steps.
+				Pixels are image pixels of capture A.</p>
+		</aside>
+
+		<aside class="legend">
+			<div><kbd>Drag</kbd> pan</div>
+			<div><kbd>Scroll wheel</kbd> zoom</div>
+			<div><kbd>Ctrl/⌘ + drag</kbd> move light</div>
+			<div class="curtain-only"><kbd>Drag handle</kbd> move curtain</div>
+			<div class="legend-note">centre = light from above, edge = raking light</div>
+		</aside>
+	</main>
+
+	<script src="lib/openlime.min.js"></script>
+	<script type="module" src="js/app.js"></script>
+</body>
+</html>
